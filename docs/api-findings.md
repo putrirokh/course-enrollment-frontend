@@ -9,6 +9,7 @@ the API repo's issue tracker / fix cycle.
 
 - **Discovered by:** `scripts/smoke-api.ts` (frontend live smoke test), 2026-12-14
 - **Severity:** medium - admin action fails as an unhandled error instead of a designed response
+- **Status:** ✅ FIXED (2026-12-15) - see Resolution at the bottom; the analysis below is kept for the record
 
 ### Reproduction
 
@@ -53,3 +54,24 @@ it exercises the full lifecycle in sequence.
 Any of the three removes the raw 500. Until one lands, the frontend's admin UI
 (Task 14) should treat delete failures generically and this smoke test only
 exercises the no-history delete path.
+
+### Resolution (2026-12-15)
+
+Fixed in the API repo. `deleteCourseById` (`src/data/store.ts`) now deletes
+the course's enrollment history rows in the SAME transaction as the course:
+a course whose enrollments are all cancelled deletes cleanly (204), while
+courses with ACTIVE enrollments still get the designed 409 (rule 6) - the
+documented semantics are unchanged.
+
+Why not the schema fix (option 1)? `ON DELETE CASCADE` requires recreating
+the table, and `CREATE TABLE IF NOT EXISTS` never re-runs on an existing
+database - real databases in the wild (like the dev one) would keep the old
+constraint. The transaction fix works on every database immediately.
+
+Verification of the fix:
+- The API's suite gained a regression test for the exact found-by-the-
+  smoke-test sequence (enroll -> cancel -> DELETE -> 204); full suite
+  green afterwards: 145 passing.
+- The frontend smoke test now exercises the fixed path too - it grew from
+  22 to 24 checks, and the cancelled-history delete is kept as a permanent
+  regression check.

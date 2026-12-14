@@ -169,12 +169,7 @@ async function main(): Promise<void> {
   check("re-enroll after cancel -> new active row", reEnrolled.status === "active" && reEnrolled.id !== enrollment.id);
 
   // -- delete ------------------------------------------------------------
-  // Deletion is verified on a course with NO enrollment history at
-  // all. FINDING (docs/api-findings.md): a course whose enrollments
-  // are ALL cancelled still cannot be deleted today - the API's
-  // rule-6 guard passes (it counts only ACTIVE rows), but SQLite's
-  // foreign key then rejects the delete as a raw 500. Until the API
-  // is fixed, that path is not usable, so we do not test it here.
+  // Case 1: a course with NO enrollment history deletes cleanly.
   const deletable = await createCourse({
     title: `Smoke deletable ${stamp}`,
     capacity: 5,
@@ -183,6 +178,27 @@ async function main(): Promise<void> {
   check("deleteCourse (admin) -> 204", true);
   await expectApiError("getCourse after delete -> 404", 404, () =>
     getCourse(deletable.id),
+  );
+
+  // Case 2: a course with CANCELLED-only enrollment history must also
+  // delete cleanly (rule 6 blocks only ACTIVE enrollments). This
+  // exact sequence used to answer a raw 500 - it is the bug the
+  // smoke test found, since fixed in the API (docs/api-findings.md,
+  // F-1). Kept here as the permanent regression check.
+  const history = await createCourse({
+    title: `Smoke history ${stamp}`,
+    capacity: 5,
+  });
+  await updateCourse(history.id, { status: "published" });
+  const historyEnrollment = await enroll({
+    studentId: student.id,
+    courseId: history.id,
+  });
+  await cancelEnrollment(historyEnrollment.id);
+  await deleteCourse(history.id);
+  check("deleteCourse with cancelled-only history -> 204", true);
+  await expectApiError("getCourse after history delete -> 404", 404, () =>
+    getCourse(history.id),
   );
 
   console.log(`\nAll ${passed} checks passed.`);
