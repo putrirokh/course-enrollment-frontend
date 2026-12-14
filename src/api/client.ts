@@ -41,6 +41,31 @@ export interface RequestOptions {
   body?: unknown;
 }
 
+/** The limit/offset pair EVERY list endpoint accepts (API README). */
+export interface PageParams {
+  limit?: number;
+  offset?: number;
+}
+
+/**
+ * Builds a query string from the params actually set:
+ * buildQuery({ limit: 10 }) -> "?limit=10", buildQuery({}) -> "".
+ * URLSearchParams (built into browsers and Node) percent-encodes
+ * values, so everything is safe to send as-is.
+ */
+export function buildQuery(
+  params: Record<string, string | number | undefined>,
+): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined) {
+      search.set(key, String(value));
+    }
+  }
+  const encoded = search.toString();
+  return encoded === "" ? "" : `?${encoded}`;
+}
+
 // The logged-in user's token, held here so EVERY request gets it
 // automatically - callers never touch headers themselves. The
 // AuthContext (Task 7) calls setApiToken() on login and logout.
@@ -50,10 +75,21 @@ export function setApiToken(token: string | null): void {
   currentToken = token;
 }
 
+// Base URL prefix for every request. The default "/api" + dev proxy
+// is the normal browser path. setApiBase() exists so the live smoke
+// test (scripts/smoke-api.ts) can point the client at an absolute
+// URL - Node's fetch, unlike a browser's, cannot use relative ones.
+let apiBase = "/api";
+
+export function setApiBase(base: string): void {
+  apiBase = base;
+}
+
 /**
  * One request to the API. `path` starts with "/" and is prefixed
- * with /api, e.g. "/courses" -> GET /api/courses -> relayed to
- * http://localhost:3000/courses by the dev proxy.
+ * with the apiBase (default "/api"), e.g. "/courses" -> GET
+ * /api/courses -> relayed to http://localhost:3000/courses by the
+ * dev proxy.
  *
  * The type parameter T is what the caller expects back, e.g.
  * apiRequest<Paginated<Course>>("/courses"). The API's actual JSON
@@ -75,7 +111,7 @@ export async function apiRequest<T>(
 
   let response: Response;
   try {
-    response = await fetch(`/api${path}`, {
+    response = await fetch(`${apiBase}${path}`, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
