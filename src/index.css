@@ -341,6 +341,43 @@ button:disabled {
   color: var(--color-accent);
 }
 
+/* --- Login page errors (Task 13) ------------------------------------ */
+.error-summary {
+  max-width: 24rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 2px solid var(--color-error);
+  border-radius: 4px;
+  background: var(--color-bg);
+}
+
+.error-summary h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.error-summary ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.error-summary a {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+.field-error {
+  margin: 0.25rem 0 0;
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+/* Fields flagged with aria-invalid get a meaningful error border -
+   6.57:1, well above the 3:1 non-text minimum. */
+input[aria-invalid="true"] {
+  border: 2px solid var(--color-error);
+}
+
 /* --- Main and footer ------------------------------------------------ */
 main {
   padding: 1rem;

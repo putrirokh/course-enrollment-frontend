@@ -12,19 +12,29 @@
 // redirect: logging in and immediately being thrown out feels broken.
 
 import type { ReactNode } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 
 import { useAuth } from "../hooks/useAuth";
 
 export function RequireAdmin({ children }: { children: ReactNode }) {
   const { user, status } = useAuth();
+  const location = useLocation();
 
   if (status === "checking") {
     return <p role="status">Checking your session…</p>;
   }
 
   if (user === null || user.role !== "admin") {
-    return <Navigate to="/login" replace />;
+    // Tell the login page where the user actually wanted to go, so a
+    // successful login returns them here instead of dropping them on
+    // the catalog (see LoginPage's `from` handling).
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: location.pathname + location.search }}
+      />
+    );
   }
 
   return children;
