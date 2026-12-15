@@ -1,7 +1,9 @@
-/* Minimal baseline + app-shell styles (Task 8).
-   Task 9 replaces the hand-picked colors with design tokens: a
-   contrast-checked palette, :focus-visible outlines, and
-   prefers-reduced-motion rules. */
+@import "./styles/tokens.css";
+
+/* App-shell styles (Tasks 8-9).
+   Colors come ONLY from the tokens in styles/tokens.css - every
+   text/background pair there was verified by
+   scripts/check-contrast.mjs, so these rules inherit that guarantee. */
 
 *,
 *::before,
@@ -13,8 +15,8 @@ body {
   margin: 0;
   font-family: system-ui, sans-serif;
   line-height: 1.5;
-  color: #1d2733; /* 13.9:1 on white */
-  background: #fff;
+  color: var(--color-text);
+  background: var(--color-bg);
 }
 
 /* --- Skip link ------------------------------------------------------
@@ -25,8 +27,8 @@ body {
   position: absolute;
   transform: translateY(-200%);
   padding: 0.5rem 1rem;
-  background: #2c5f8a;
-  color: #fff;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
   z-index: 100;
 }
 
@@ -41,7 +43,7 @@ header {
   align-items: center;
   gap: 1rem;
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid #d4dbe2;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .site-name {
@@ -68,19 +70,19 @@ nav a {
   display: inline-block;
   padding: 0.4rem 0.75rem;
   border-radius: 4px;
-  color: #1d2733;
+  color: var(--color-text);
   text-decoration: none;
 }
 
 nav a:hover {
-  background: #eef2f6;
+  background: var(--color-accent-soft);
 }
 
 /* NavLink sets aria-current="page" on the active link - styling the
    ATTRIBUTE (not a class) keeps the style tied to the semantics. */
 nav a[aria-current="page"] {
-  background: #2c5f8a;
-  color: #fff; /* 7.4:1 on #2c5f8a */
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .auth-status {
@@ -92,7 +94,7 @@ nav a[aria-current="page"] {
 }
 
 .auth-status span {
-  color: #55606c; /* 6.3:1 on white */
+  color: var(--color-text-muted);
 }
 
 /* --- Main and footer ------------------------------------------------ */
@@ -103,15 +105,16 @@ main {
 
 /* <main> receives programmatic focus from the skip link; the default
    focus ring is suppressed ONLY here (the user explicitly moved
-   focus there - everything else keeps its visible outline). */
+   focus there). Everything else keeps the global :focus-visible ring
+   from tokens.css. */
 main:focus {
   outline: none;
 }
 
 footer {
   padding: 1rem;
-  border-top: 1px solid #d4dbe2;
-  color: #55606c;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
 }
 
 footer p {

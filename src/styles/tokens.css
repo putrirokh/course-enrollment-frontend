@@ -1,0 +1,75 @@
+/* Design tokens (Task 9) - the single source of truth for color and
+   global accessibility behaviors.
+
+   EVERY text/background pair below was verified with the official
+   WCAG relative-luminance formula by scripts/check-contrast.mjs
+   (`node scripts/check-contrast.mjs` - exit code 1 on any failure).
+   The ratios in the comments are the MEASURED values from that run.
+   If you change a color here, update the script's PAIRS and run it.
+
+   WCAG minimums (WCAG 2.2, criteria 1.4.3 and 1.4.11):
+     4.5:1  normal-size text
+     3:1    "non-text" UI that carries meaning (focus rings, borders
+            that identify components)
+
+   Defining colors ONCE as pre-checked tokens means no page can
+   introduce an unchecked shade later, and if an audit ever flags a
+   color, fixing one variable fixes it everywhere. */
+
+:root {
+  /* Backgrounds */
+  --color-bg: #ffffff;
+  --color-surface: #f4f6f8; /* cards, table rows */
+  --color-accent-soft: #e8f0f7; /* hover / selected backgrounds */
+
+  /* Text */
+  --color-text: #1d2733; /* 15.11:1 on --color-bg */
+  --color-text-muted: #55606c; /* 6.41:1 on --color-bg */
+
+  /* Accent - links and primary buttons */
+  --color-accent: #2c5f8a; /* 6.75:1 as text on --color-bg */
+  --color-on-accent: #ffffff; /* 6.75:1 on --color-accent */
+
+  /* Feedback */
+  --color-error: #b42318; /* 6.57:1 as text on --color-bg */
+  --color-on-error: #ffffff; /* 6.57:1 on --color-error */
+  --color-success: #226b36; /* 6.51:1 on --color-bg */
+
+  /* Borders - decorative separators only. Components must never rely
+     on their border alone to be identifiable (WCAG 1.4.11), so no
+     contrast requirement applies here. */
+  --color-border: #d4dbe2;
+
+  /* Focus ring - needs >= 3:1 against what it sits on; this is
+     6.75:1 on white. */
+  --color-focus: #2c5f8a;
+}
+
+/* --- Global keyboard focus (WCAG 2.4.7 + 1.4.11) --------------------
+   One consistent, always-visible focus ring for anything focusable.
+   :focus-visible matches KEYBOARD focus only, not mouse clicks, so
+   clicking buttons does not flash a ring. 3px + a 2px offset keeps
+   the ring clearly visible against both light and dark surfaces -
+   the offset creates a background-colored gap between ring and
+   element. */
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* --- Respect reduced motion (WCAG 2.3.3) ----------------------------
+   The app has no animations yet; this guard switches off every
+   FUTURE animation and transition for users whose OS requests
+   reduced motion (Windows: Settings > Accessibility > Visual
+   effects > Animation effects off). Cheap insurance: adding this
+   once means no component has to remember it. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
