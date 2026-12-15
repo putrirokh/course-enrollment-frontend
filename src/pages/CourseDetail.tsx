@@ -18,7 +18,7 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
-import { ApiError } from "../api/client";
+import { describeError } from "../api/client";
 import { StatusMessage } from "../components/StatusMessage";
 import { useAuth } from "../hooks/useAuth";
 import { useCourse } from "../hooks/useCourse";
@@ -26,12 +26,6 @@ import { useCourseRoster } from "../hooks/useCourseRoster";
 import { useEnrollmentActions } from "../hooks/useEnrollmentActions";
 import { usePageTitle } from "../hooks/usePageTitle";
 import type { Course } from "../types/api";
-
-function describeError(error: unknown): string {
-  return error instanceof ApiError
-    ? error.message
-    : "Unexpected error. Please try again.";
-}
 
 export function CourseDetail() {
   const { id } = useParams();

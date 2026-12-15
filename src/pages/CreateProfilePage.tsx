@@ -20,16 +20,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 
-import { ApiError } from "../api/client";
+import { ApiError, describeError } from "../api/client";
 import { createStudent, listStudents } from "../api/students";
 import { useAuth } from "../hooks/useAuth";
 import { usePageTitle } from "../hooks/usePageTitle";
-
-function describeError(error: unknown): string {
-  return error instanceof ApiError
-    ? error.message
-    : "Unexpected error. Please try again.";
-}
 
 export function CreateProfilePage() {
   usePageTitle("Profile");

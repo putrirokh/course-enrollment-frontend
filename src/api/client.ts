@@ -151,3 +151,15 @@ async function readErrorMessage(response: Response): Promise<string> {
   }
   return `Request failed (HTTP ${response.status})`;
 }
+
+/**
+ * Turns anything thrown into a sentence safe to show users: the
+ * API's human-readable message for expected failures (400-409, the
+ * network message), a neutral fallback for anything else - never
+ * leak internals to the UI.
+ */
+export function describeError(error: unknown): string {
+  return error instanceof ApiError
+    ? error.message
+    : "Unexpected error. Please try again.";
+}

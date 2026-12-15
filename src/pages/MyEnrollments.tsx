@@ -11,28 +11,15 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
-import { ApiError } from "../api/client";
+import { describeError } from "../api/client";
 import { InlineConfirm } from "../components/InlineConfirm";
 import { StatusMessage } from "../components/StatusMessage";
 import { useAuth } from "../hooks/useAuth";
 import { useEnrollmentActions } from "../hooks/useEnrollmentActions";
 import { useMyEnrollments } from "../hooks/useMyEnrollments";
 import { usePageTitle } from "../hooks/usePageTitle";
+import { formatDate } from "../utils/formatDate";
 import type { Enrollment } from "../types/api";
-
-function describeError(error: unknown): string {
-  return error instanceof ApiError
-    ? error.message
-    : "Unexpected error. Please try again.";
-}
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
 
 export function MyEnrollments() {
   usePageTitle("My enrollments");
@@ -93,7 +80,7 @@ export function MyEnrollments() {
               a course.
             </p>
           ) : (
-            <table className="enrollment-table">
+            <table className="data-table">
               <caption>Your enrollments</caption>
               <thead>
                 <tr>
