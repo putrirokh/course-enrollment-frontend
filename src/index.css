@@ -280,6 +280,67 @@ button:disabled {
   color: var(--color-on-error);
 }
 
+/* --- Enrollment history table and inline confirm (Task 12) ---------- */
+.enrollment-table {
+  width: 100%;
+  max-width: 48rem;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+.enrollment-table caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 0.5rem;
+}
+
+.enrollment-table th,
+.enrollment-table td {
+  border: 1px solid var(--color-border);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.enrollment-table thead th {
+  background: var(--color-surface);
+}
+
+.status-active {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.status-cancelled {
+  color: var(--color-text-muted);
+}
+
+.inline-confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.inline-confirm-question {
+  font-weight: 600;
+}
+
+/* Destructive confirmations use the checked on-error pair; the
+   secondary button is an outline style using the checked accent-on-
+   background pair. */
+.button-danger {
+  background: var(--color-error);
+  border-color: var(--color-error);
+  color: var(--color-on-error);
+}
+
+.button-secondary {
+  background: var(--color-bg);
+  border: 1px solid var(--color-accent);
+  color: var(--color-accent);
+}
+
 /* --- Main and footer ------------------------------------------------ */
 main {
   padding: 1rem;
