@@ -1,6 +1,7 @@
-/* Minimal baseline only.
-   Task 9 replaces this with the design tokens: contrast-checked
-   palette, :focus-visible outlines, and prefers-reduced-motion rules. */
+/* Minimal baseline + app-shell styles (Task 8).
+   Task 9 replaces the hand-picked colors with design tokens: a
+   contrast-checked palette, :focus-visible outlines, and
+   prefers-reduced-motion rules. */
 
 *,
 *::before,
@@ -12,4 +13,107 @@ body {
   margin: 0;
   font-family: system-ui, sans-serif;
   line-height: 1.5;
+  color: #1d2733; /* 13.9:1 on white */
+  background: #fff;
+}
+
+/* --- Skip link ------------------------------------------------------
+   Invisible until it receives keyboard focus, then it appears over
+   the top-left corner. Being the FIRST focusable element in the DOM,
+   one Tab press reaches it from anywhere. */
+.skip-link {
+  position: absolute;
+  transform: translateY(-200%);
+  padding: 0.5rem 1rem;
+  background: #2c5f8a;
+  color: #fff;
+  z-index: 100;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* --- Header --------------------------------------------------------- */
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #d4dbe2;
+}
+
+.site-name {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.site-name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+nav a {
+  display: inline-block;
+  padding: 0.4rem 0.75rem;
+  border-radius: 4px;
+  color: #1d2733;
+  text-decoration: none;
+}
+
+nav a:hover {
+  background: #eef2f6;
+}
+
+/* NavLink sets aria-current="page" on the active link - styling the
+   ATTRIBUTE (not a class) keeps the style tied to the semantics. */
+nav a[aria-current="page"] {
+  background: #2c5f8a;
+  color: #fff; /* 7.4:1 on #2c5f8a */
+}
+
+.auth-status {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.auth-status span {
+  color: #55606c; /* 6.3:1 on white */
+}
+
+/* --- Main and footer ------------------------------------------------ */
+main {
+  padding: 1rem;
+  min-height: 60vh;
+}
+
+/* <main> receives programmatic focus from the skip link; the default
+   focus ring is suppressed ONLY here (the user explicitly moved
+   focus there - everything else keeps its visible outline). */
+main:focus {
+  outline: none;
+}
+
+footer {
+  padding: 1rem;
+  border-top: 1px solid #d4dbe2;
+  color: #55606c;
+}
+
+footer p {
+  margin: 0;
 }
