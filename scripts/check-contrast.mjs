@@ -23,6 +23,7 @@ const PAIRS = [
   { fg: "#1d2733", bg: "#f4f6f8", min: 4.5, why: "body text on surface (cards, rows)" },
   { fg: "#55606c", bg: "#f4f6f8", min: 4.5, why: "muted text on surface" },
   { fg: "#1d2733", bg: "#e8f0f7", min: 4.5, why: "body text on accent-soft (hover/selected)" },
+  { fg: "#2c5f8a", bg: "#f4f6f8", min: 4.5, why: "accent link text on surface (course card titles)" },
 
   // Accent as link/button text and as a button background
   { fg: "#2c5f8a", bg: "#ffffff", min: 4.5, why: "accent as link text on background" },

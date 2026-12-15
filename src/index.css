@@ -97,6 +97,101 @@ nav a[aria-current="page"] {
   color: var(--color-text-muted);
 }
 
+/* --- Status messages (Task 10) --------------------------------------
+   The live region text comes from StatusMessage; the tones only
+   change styling. Error banners use the checked on-error pair. */
+.status-message {
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+}
+
+.status-info {
+  color: var(--color-text-muted);
+}
+
+.status-error {
+  background: var(--color-error);
+  color: var(--color-on-error);
+}
+
+.status-success {
+  background: var(--color-success);
+  color: var(--color-on-accent); /* same white, verified pair */
+}
+
+/* --- Course catalog (Task 10) --------------------------------------- */
+.course-list {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.course-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.course-title {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.course-title a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.course-title a:hover {
+  text-decoration: underline;
+}
+
+.course-meta {
+  margin: 0.5rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+/* --- Pagination (Task 10) ------------------------------------------- */
+.pagination {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.pagination a,
+.pagination span {
+  padding: 0.4rem 0.75rem;
+  border-radius: 4px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  text-decoration: none;
+}
+
+.pagination a {
+  color: var(--color-accent);
+}
+
+.pagination a:hover {
+  background: var(--color-accent-soft);
+}
+
+.pagination [aria-current="page"] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border-color: var(--color-accent);
+}
+
+.pagination-disabled {
+  color: var(--color-text-muted);
+}
+
 /* --- Main and footer ------------------------------------------------ */
 main {
   padding: 1rem;
