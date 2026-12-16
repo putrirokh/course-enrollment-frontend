@@ -21,7 +21,8 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
   const location = useLocation();
 
   if (status === "checking") {
-    return <p role="status">Checking your session…</p>;
+    // <output> carries the status role natively (no attribute needed).
+    return <output>Checking your session…</output>;
   }
 
   if (user === null || user.role !== "admin") {

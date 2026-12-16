@@ -61,8 +61,12 @@ export function InlineConfirm({
     setConfirming(false);
   }
 
-  function handleKeyDown(event: KeyboardEvent<HTMLSpanElement>) {
-    // Escape is the expected undo for a popped-up context.
+  // Escape is the expected undo for a popped-up context. Attached to
+  // BOTH buttons below: keyboard events originate from the focused
+  // button, so the handler belongs there - not on the static wrapper
+  // span (the a11y linter rightly objects to handlers on elements
+  // that cannot receive focus).
+  function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     if (event.key === "Escape") {
       dismiss();
     }
@@ -81,7 +85,7 @@ export function InlineConfirm({
   }
 
   return (
-    <span className="inline-confirm" onKeyDown={handleKeyDown}>
+    <span className="inline-confirm">
       <span className="inline-confirm-question">{question}</span>
       <button
         ref={confirmRef}
@@ -91,6 +95,7 @@ export function InlineConfirm({
           setConfirming(false);
           void onConfirm();
         }}
+        onKeyDown={handleKeyDown}
         disabled={pending}
       >
         {pending ? "Working…" : confirmLabel}
@@ -99,6 +104,7 @@ export function InlineConfirm({
         type="button"
         className="button-secondary"
         onClick={dismiss}
+        onKeyDown={handleKeyDown}
       >
         {dismissLabel}
       </button>
