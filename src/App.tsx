@@ -1,7 +1,11 @@
 // The route table (Task 8).
 //
-// BrowserRouter keeps the address bar in sync without page reloads -
-// that is what makes this a single-page app. Every page route nests
+// Since Task 17, App contains ONLY the routes: the BrowserRouter
+// itself lives in main.tsx. Same app in the browser - but tests can
+// now render <App /> inside a MemoryRouter (a router with no address
+// bar) and axe-check every page without a real browser.
+//
+// Every page route nests
 // inside the Layout route, so all pages inherit the header/nav/main/
 // footer skeleton and the skip link.
 //
@@ -17,7 +21,7 @@
 // 7); import.meta.env.DEV is false in production builds, so the
 // panel and this import are tree-shaken out of real bundles.
 
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 
 import { DevAuthPanel } from "./components/DevAuthPanel";
 import { Layout } from "./components/Layout";
@@ -32,7 +36,7 @@ import { NotFound } from "./pages/NotFound";
 
 function App() {
   return (
-    <BrowserRouter>
+    <>
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Navigate to="/courses" replace />} />
@@ -53,7 +57,7 @@ function App() {
         </Route>
       </Routes>
       {import.meta.env.DEV ? <DevAuthPanel /> : null}
-    </BrowserRouter>
+    </>
   );
 }
 

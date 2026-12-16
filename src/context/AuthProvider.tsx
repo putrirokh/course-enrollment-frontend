@@ -1,5 +1,10 @@
 // The login state of the whole app, in one place (Task 7).
 //
+// RENAMED in Task 17 (was AuthContext.tsx): a file name that differed
+// from authContext.ts only by letter case made vitest load the wrong
+// module on Windows (case-insensitive filenames) - the file now wears
+// the name of what it actually exports, the provider.
+//
 // WHAT THIS PROVIDER GIVES THE APP:
 // - token     - the bearer credential; also handed to api/client.ts
 //               via setApiToken() so EVERY request carries it

@@ -43,6 +43,7 @@ tasks ahead.
 | ID | Found by | Problem in one line | Status |
 |----|----------|---------------------|--------|
 | F-1 | Smoke test (Task 7) | API crashed with a 500 when deleting a course that had only *cancelled* enrollments | FIXED (in courses-api) |
+| F-2 | New test suite (Task 17) | Two files differing only in letter case — vitest loaded the wrong one on Windows | FIXED (file renamed) |
 | L-1 | a11y linter (Task 16) | Live region spelled as `role="status"` instead of the native `<output>` element (StatusMessage) | FIXED |
 | L-2 | a11y linter (Task 16) | Same as L-1, in RequireAdmin | FIXED |
 | L-3 | a11y linter (Task 16) | Hand-rolled modal instead of the native `<dialog>` element | FIXED (component rewritten) |
@@ -93,6 +94,39 @@ history: 204"). The full API suite passed (145 tests), and the frontend
 smoke test was re-run clean afterwards.
 
 **More detail:** `docs/api-findings.md` (entry F-1).
+
+---
+
+## F-2 — Two files whose names differed only by letter case
+
+**Status:** FIXED (2026-12-16, Task 17).
+
+**Found by:** the brand-new Vitest page tests — all seven failed with
+"Element type is invalid … got: undefined" before a single assertion
+ran.
+
+**The problem, in plain words:** The project had `AuthContext.tsx`
+(the provider component) and `authContext.ts` (the raw context
+object) — the SAME name, differing only in capitalization. Windows
+filenames ignore capitalization, so both names "match" either file.
+The browser build resolved the imports correctly, but vitest's
+resolver picked the wrong file: every `import { AuthProvider } from
+"../context/AuthContext"` came back `undefined`, because the raw
+context file has no such export.
+
+**Triage:** Not an app-logic bug — the app worked in the browser, and
+still does. But it is a real trap: case-insensitive resolution exists
+in more tools than vitest, and a contributor would hit it too. Fix
+the names, not the tooling.
+
+**Fix:** `AuthContext.tsx` renamed to `AuthProvider.tsx` with
+`git mv` (history preserved) — the file now wears the name of what it
+actually exports — and its two importers updated. Rule of thumb the
+project now follows: no two file names may differ only by letter
+case.
+
+**Verified:** all 9 tests pass (2 component + 7 page/axe); build,
+lint and contrast gates green.
 
 ---
 

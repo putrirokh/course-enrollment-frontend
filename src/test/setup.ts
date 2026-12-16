@@ -19,6 +19,14 @@ import { afterEach } from "vitest";
 import { cleanup } from "@testing-library/react";
 
 import "@testing-library/jest-dom/vitest";
+// Registers the axe matcher (toHaveNoViolations) on the shared
+// `expect` - see src/test/axe.ts.
+import "./axe";
+
+// jsdom starts every test file with a BARE document - not our
+// index.html, which declares lang="en". Mirror that here so axe
+// judges the app, not the test environment's blank page.
+document.documentElement.lang = "en";
 
 afterEach(() => {
   cleanup();

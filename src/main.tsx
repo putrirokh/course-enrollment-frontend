@@ -1,15 +1,20 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App.tsx'
-import { AuthProvider } from './context/AuthContext.tsx'
+import { AuthProvider } from './context/AuthProvider.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {/* AuthProvider HOLDS the login state; any component below it
-        can read it with useAuth() (src/context/AuthContext.tsx). */}
+        can read it with useAuth() (src/context/AuthContext.tsx).
+        BrowserRouter syncs the address bar; App holds only the route
+        table, which is what lets tests swap in a MemoryRouter. */}
     <AuthProvider>
-      <App />
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
     </AuthProvider>
   </StrictMode>,
 )
