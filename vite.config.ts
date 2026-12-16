@@ -1,7 +1,12 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 
 // https://vite.dev/config/
+//
+// `defineConfig` now comes from vitest/config (not vite) so that the
+// `test` block below type-checks. It is the same function shape - vitest
+// extends vite's config with testing settings; the dev-server config
+// above is untouched.
 export default defineConfig({
   plugins: [react()],
   server: {
@@ -25,5 +30,16 @@ export default defineConfig({
         rewrite: (path) => path.replace(/^\/api/, ''),
       },
     },
+  },
+  // Vitest settings (Task 15). `vite build` and the dev server
+  // ignore this block entirely.
+  test: {
+    // Run tests inside jsdom: a fake browser implemented in JavaScript.
+    // React can render into it and we can query the result, all from
+    // the terminal - no real browser, no screen, no clicking needed.
+    environment: 'jsdom',
+    // Run before every test file: registers extra matchers
+    // (toBeInTheDocument, ...) and unmounts React after each test.
+    setupFiles: './src/test/setup.ts',
   },
 })
