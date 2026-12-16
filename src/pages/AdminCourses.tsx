@@ -49,9 +49,36 @@ export function AdminCourses() {
   const [editTarget, setEditTarget] = useState<Course | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Course | null>(null);
   const [createFormKey, setCreateFormKey] = useState(0);
+  // F-3 + F-4: AFTER a delete closes, focus must go somewhere useful -
+  // the trigger button (refused: the row survives) or the table
+  // heading (success: the row is gone). Two timing traps make "focus
+  // it right away" wrong:
+  // - focus() on a DISABLED button is ignored (the trigger is still
+  //   `busy` in the same tick as the refusal) - F-3;
+  // - a successful delete calls refresh(), whose loading branch
+  //   UNMOUNTS the table section and its heading - aiming at the old
+  //   heading detaches focus to <body> - F-4.
+  // So closeDelete only sets a REF FLAG; the effect below fires when
+  // busy/loading settle and aims focus at what is THEN mounted and
+  // enabled. Refs, not state: a focus command is not render state.
+  const refocusTriggerRef = useRef(false);
+  const refocusHeadingRef = useRef(false);
   const deleteTriggerRef = useRef<HTMLButtonElement>(null);
   const editHeadingRef = useRef<HTMLHeadingElement>(null);
   const coursesHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (busy || loading) {
+      return; // wait for the commit where everything is settled
+    }
+    if (refocusTriggerRef.current) {
+      refocusTriggerRef.current = false;
+      deleteTriggerRef.current?.focus();
+    } else if (refocusHeadingRef.current) {
+      refocusHeadingRef.current = false;
+      coursesHeadingRef.current?.focus();
+    }
+  }, [busy, loading]);
 
   // When the edit form opens, focus its heading - the user hears
   // WHICH course they are about to edit before tabbing into fields.
@@ -65,13 +92,13 @@ export function AdminCourses() {
   function closeDelete(focusTrigger: boolean) {
     setDeleteTarget(null);
     if (focusTrigger) {
-      // Error or dismissal: the row still exists, return to its
-      // Delete button.
-      deleteTriggerRef.current?.focus();
+      // Error or dismissal: the row still exists - return to its
+      // Delete button once it is enabled again (see the effect above).
+      refocusTriggerRef.current = true;
     } else {
-      // Success: the row (and its button) will disappear - focus the
-      // table heading instead, otherwise focus falls to <body>.
-      coursesHeadingRef.current?.focus();
+      // Success: the row will disappear and the refresh will swap in
+      // the loading view - focus the FRESH heading once that settles.
+      refocusHeadingRef.current = true;
     }
   }
 

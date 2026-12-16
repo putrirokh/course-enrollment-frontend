@@ -15,7 +15,7 @@
 //    test's DOM would leak into the next test's queries and cause
 //    confusing "found multiple elements" errors.
 
-import { afterEach } from "vitest";
+import { afterEach, vi } from "vitest";
 import { cleanup } from "@testing-library/react";
 
 import "@testing-library/jest-dom/vitest";
@@ -27,6 +27,30 @@ import "./axe";
 // index.html, which declares lang="en". Mirror that here so axe
 // judges the app, not the test environment's blank page.
 document.documentElement.lang = "en";
+
+// jsdom does not implement the <dialog> element's methods. Mirror the
+// parts our component relies on: showModal()/show() set the open
+// attribute, close() clears it. (The browser-only behaviors - native
+// focus trapping, Escape-to-close, the inert background - cannot be
+// reproduced in jsdom and are not what these tests assert; they are
+// covered by the manual keyboard audit instead.)
+if (typeof HTMLDialogElement.prototype.showModal !== "function") {
+  HTMLDialogElement.prototype.show = function (this: HTMLDialogElement) {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+    this.removeAttribute("open");
+  };
+}
+
+// The dev-only login probe renders its own Email/Password form and
+// Log in/Log out buttons - in tests that is noise colliding with the
+// real pages' queries. It is not user-facing UI, so every test file
+// sees it mocked to nothing.
+vi.mock("../components/DevAuthPanel", () => ({ DevAuthPanel: () => null }));
 
 afterEach(() => {
   cleanup();

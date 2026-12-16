@@ -13,7 +13,7 @@
 // 3. assert - zero axe violations.
 
 import { screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import {
   ADMIN_USER,
@@ -26,11 +26,6 @@ import {
   seedAuth,
 } from "./helpers";
 import { runAxe } from "./axe";
-
-// The dev-only login probe is not part of the user-facing UI - it
-// would add noise to every scan and fire its own requests. Mocking
-// it to nothing keeps the tests about the real pages.
-vi.mock("../components/DevAuthPanel", () => ({ DevAuthPanel: () => null }));
 
 describe("Every page under axe (Task 17)", () => {
   it("catalog: guest, data loaded, pagination visible", async () => {

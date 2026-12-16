@@ -26,6 +26,7 @@ import type {
   Enrollment,
   Paginated,
   PublicUser,
+  Student,
 } from "../types/api";
 
 // ---- canned users -----------------------------------------------------
@@ -79,6 +80,15 @@ export function pageOf<T>(data: T[], total: number = data.length): Paginated<T> 
   return { data, pagination: { total, limit: 100, offset: 0 } };
 }
 
+export function makeStudent(overrides: Partial<Student> = {}): Student {
+  return {
+    id: "student-1",
+    name: "Sam Student",
+    email: "sam@example.com",
+    ...overrides,
+  };
+}
+
 // ---- the fake API -----------------------------------------------------
 
 export interface MockRoute {
@@ -86,7 +96,12 @@ export interface MockRoute {
   method?: string;
   /** Path WITHOUT the query string, e.g. "/api/courses". */
   path: string;
-  /** The JSON body to answer with (the { error } shape for failures). */
+  /**
+   * The JSON body to answer with. A FUNCTION is also allowed: it runs
+   * at request time, which is how a journey models server-side state
+   * changes - e.g. a mocked POST that appends a row, so the NEXT GET
+   * (the page's refresh) sees it, exactly like a real server.
+   */
   body: unknown;
   /** HTTP status; defaults to 200. */
   status?: number;
@@ -111,7 +126,17 @@ export function mockApiRoutes(routes: MockRoute[]): void {
         if (route.path !== parsed.pathname) {
           continue;
         }
-        return new Response(JSON.stringify(route.body), {
+        const body =
+          typeof route.body === "function"
+            ? (route.body as () => unknown)()
+            : route.body;
+        // 204 (and 304) must carry NO body - the Response constructor
+        // throws otherwise, exactly like a real server's behavior.
+        const payload =
+          route.status === 204 || route.status === 304
+            ? null
+            : JSON.stringify(body);
+        return new Response(payload, {
           status: route.status ?? 200,
           headers: { "Content-Type": "application/json" },
         });

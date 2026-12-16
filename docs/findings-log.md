@@ -44,6 +44,8 @@ tasks ahead.
 |----|----------|---------------------|--------|
 | F-1 | Smoke test (Task 7) | API crashed with a 500 when deleting a course that had only *cancelled* enrollments | FIXED (in courses-api) |
 | F-2 | New test suite (Task 17) | Two files differing only in letter case — vitest loaded the wrong one on Windows | FIXED (file renamed) |
+| F-3 | Journey test (Task 18) | After a refused delete, focus was aimed at a *disabled* button and lost | FIXED (deferred refocus) |
+| F-4 | Journey test (Task 18) | After a successful delete, focus was aimed at a heading that unmounted during the loading window | FIXED (deferred refocus) |
 | L-1 | a11y linter (Task 16) | Live region spelled as `role="status"` instead of the native `<output>` element (StatusMessage) | FIXED |
 | L-2 | a11y linter (Task 16) | Same as L-1, in RequireAdmin | FIXED |
 | L-3 | a11y linter (Task 16) | Hand-rolled modal instead of the native `<dialog>` element | FIXED (component rewritten) |
@@ -127,6 +129,70 @@ case.
 
 **Verified:** all 9 tests pass (2 component + 7 page/axe); build,
 lint and contrast gates green.
+
+---
+
+## F-3 — Refused delete: focus was aimed at a disabled button
+
+**Status:** FIXED (2026-12-16, Task 18).
+
+**Found by:** the journey test "rule 6: deleting a course with active
+enrollments is refused" — after the dialog closed, focus was on
+`<body>`, not on the Delete button.
+
+**The problem, in plain words:** When the delete was refused, the code
+moved focus back to the row's Delete button *in the same tick* in which
+the failure arrived. But that button was still disabled (`busy` was
+true until the `finally` block ran), and browsers IGNORE focus() on a
+disabled element. So the focus command silently did nothing, and focus
+fell to `<body>` — a keyboard user would be dropped at the very start
+of the page after every refusal (WCAG 2.4.3 focus-order failure). The
+bug was invisible to mouse users and existed in the real browser too —
+the Task 14 manual test happened to pass because clicking a button
+leaves focus near it anyway.
+
+**Triage:** Real bug. Fix the timing, not the test: focus must happen
+after the commit that re-enables the button.
+
+**Fix:** `closeDelete` now sets a **ref flag**; one shared effect in
+`AdminCourses` fires when `busy`/`loading` have settled and aims focus
+at whatever is THEN mounted and enabled. (A first attempt used state
+flags, which oxlint's `set-state-in-effect` rule rightly rejected —
+a focus command is not render state, so refs are the honest shape.)
+
+**Verified:** the rule-6 journey test asserts the Delete button has
+focus after the dialog closes; all 23 tests pass.
+
+---
+
+## F-4 — Successful delete: focus was aimed at a heading that was about to unmount
+
+**Status:** FIXED (2026-12-16, Task 18).
+
+**Found by:** the journey test "deleting an unenrolled course succeeds
+and focus lands on the heading" — plus a DOM probe showing the captured
+heading had `isConnected: false`, i.e. it had been DETACHED.
+
+**The problem, in plain words:** A successful delete calls `refresh()`,
+and `refresh()` flips the page into its loading branch — which renders
+ONLY a "Loading courses…" message. That unmounts the entire table
+section, including the "All courses" heading the code tried to focus.
+The focus command aimed at a DOM node that was about to be detached;
+when the fresh heading mounted a moment later, focus had already fallen
+to `<body>`. Same real-browser failure mode as F-3: a keyboard user
+finishing a delete was dropped to the top of the page.
+
+**Triage:** Real bug, same family as F-3 but a different mechanism —
+not "the target was disabled" but "the target stopped existing".
+
+**Fix:** same deferred pattern: the success path sets a ref flag, and
+the shared effect waits for `loading` to finish before focusing the
+FRESH heading. The journey test now also waits for the empty state to
+render before asserting focus, which orders the assertions after the
+refresh settles.
+
+**Verified:** the delete-success journey test asserts the (fresh) "All
+courses" heading has focus; all 23 tests pass.
 
 ---
 
