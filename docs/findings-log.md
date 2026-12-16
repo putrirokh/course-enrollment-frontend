@@ -1,0 +1,273 @@
+# Findings log
+
+This file is the project's memory of every problem our checks have
+caught, what we decided to do about each one, and how we know the fix
+worked.
+
+Why keep it? This project is an accessibility portfolio. What makes it
+valuable is not only the finished app — it is being able to SHOW the
+process: **problem found → understood → fixed → proven fixed**. A fix
+that lives only in a commit message or a code comment is easy to lose;
+an entry in this log is part of the story, and this log keeps growing
+as new checks (axe, journey tests, manual audits) come online in the
+tasks ahead.
+
+---
+
+## The four words every entry uses
+
+- **Found by** — which check caught it (a smoke test, the accessibility
+  linter, a manual walkthrough…). This matters: the earlier in the
+  process a check runs, the cheaper every fix is.
+- **Triage** — the *decision* step. Is it really a problem? Whose fault
+  is it (our code, the API, the browser)? How should it be fixed — or
+  should it be fixed at all? "Triage" is just the word for making that
+  decision deliberately instead of blindly patching.
+- **Fix** — what was changed, and why that way instead of another way.
+- **Verified** — the proof. A finding is only closed when *something*
+  demonstrates the fix: a passing test, a clean lint run, a manual
+  keyboard/screen-reader check.
+
+## ID naming
+
+- `F-` found by functional/API checks (the smoke test)
+- `L-` found by the accessibility linter
+- `A-` found by axe (automated engine — from Task 17 on)
+- `M-` found by manual audits (from Task 19 on)
+- `O-` open items — known and tracked, deliberately not yet acted on
+
+---
+
+## Summary
+
+| ID | Found by | Problem in one line | Status |
+|----|----------|---------------------|--------|
+| F-1 | Smoke test (Task 7) | API crashed with a 500 when deleting a course that had only *cancelled* enrollments | FIXED (in courses-api) |
+| L-1 | a11y linter (Task 16) | Live region spelled as `role="status"` instead of the native `<output>` element (StatusMessage) | FIXED |
+| L-2 | a11y linter (Task 16) | Same as L-1, in RequireAdmin | FIXED |
+| L-3 | a11y linter (Task 16) | Hand-rolled modal instead of the native `<dialog>` element | FIXED (component rewritten) |
+| L-4 | a11y linter (Task 16) | Click handler on a plain `<div>` (the dialog backdrop) | FIXED (div deleted) |
+| L-5 | a11y linter (Task 16) | Keydown handler on a non-interactive `<div>` | FIXED (deleted; browser handles Escape) |
+| L-6 | a11y linter (Task 16) | Keydown handler on a plain `<span>` wrapper (InlineConfirm) | FIXED (moved onto the buttons) |
+| L-7 | a11y linter (Task 16) | Backdrop-click dismissal on the native dialog | KEPT — documented exception |
+
+---
+
+## F-1 — Deleting a course crashed the API with a raw 500
+
+**Status:** FIXED, in the courses-api repo (2026-12-15). This was the
+one authorized exception to the "frontend stays separate" rule — the
+user explicitly asked for the fix.
+
+**Found by:** `scripts/smoke-api.ts`, the automated smoke test, during
+Task 7 — before a single page that could trigger it existed.
+
+**The problem, in plain words:** The API has a sensible rule: a course
+that still has **active** enrollments cannot be deleted. But enrollments
+that were *cancelled* stay in the database forever as history — and each
+of them still points at the course with a "foreign key" (a database
+link). So: enroll → cancel → delete the course. The guard sees no
+*active* enrollments and says "fine" — then the actual delete hits the
+database, which refuses to remove a course that rows still point at.
+The API answered with a raw **500 Internal Server Error** instead of a
+helpful message. A real user would have seen an unexplained failure.
+
+**Triage:** A genuine backend bug — no frontend change could fix it.
+Two candidate fixes: (a) add `ON DELETE CASCADE` to the table so
+enrollment rows vanish with their course — but SQLite only reads that
+setting when a table is *created*, and existing databases never re-run
+`CREATE TABLE IF NOT EXISTS`, so it would fix new databases and
+silently not fix existing ones; (b) delete the history rows and the
+course together inside a **transaction** — a group of database steps
+that all succeed together or all get undone together. Chose (b): it
+works on every database, and "history disappears with its course" is
+the intended meaning anyway.
+
+**Fix:** `deleteCourseById` in `src/data/store.ts` now wraps both
+deletes in `BEGIN` / `COMMIT`, with `ROLLBACK` if anything fails.
+
+**Verified:** A new **regression test** — a test written specifically
+so this bug can never come back without the test suite failing — was
+added to the API ("deletes a course with CANCELLED-only enrollment
+history: 204"). The full API suite passed (145 tests), and the frontend
+smoke test was re-run clean afterwards.
+
+**More detail:** `docs/api-findings.md` (entry F-1).
+
+---
+
+## L-1 + L-2 — Live regions spelled as an attribute instead of an element
+
+**Status:** FIXED (2026-12-16, commit `a451fb0`).
+
+**Found by:** the oxlint jsx-a11y plugin (`prefer-tag-over-role`),
+turned on in Task 16.
+
+**The problem, in plain words:** Our status messages were
+`<p role="status">`. That works — but HTML has an element that *means*
+exactly this: `<output>`. It carries the "status" role built in, the
+same way a `<button>` is clickable without an attribute. The linter's
+point: when HTML offers a native element for a job, prefer it — less
+ARIA to get wrong, and the meaning is visible in the markup.
+
+**Triage:** Valid. One caution worth writing down: the *implicit* role
+on `<output>` must be confirmed to announce properly in NVDA — that
+check is scheduled for the Task 20 screen-reader walkthrough, and the
+fallback (`role="status"`) is documented in the component's comments.
+
+**Fix:** `StatusMessage.tsx` and `RequireAdmin.tsx` now render
+`<output>`. One CSS follow-up: `<output>` is inline by default (the
+`<p>` it replaced was block), so `.status-message` sets
+`display: block`.
+
+**Verified:** `npm run lint` clean; the 2 vitest tests pass; the build
+succeeds; NVDA announcement check scheduled for Task 20 (open item
+O-1).
+
+---
+
+## L-3 — A hand-rolled modal where the browser offers one
+
+**Status:** FIXED (2026-12-16, commit `a451fb0`) — the highest-value
+finding of the lint pass.
+
+**Found by:** the oxlint jsx-a11y plugin (`prefer-tag-over-role`).
+
+**The problem, in plain words:** Task 14 built the delete-confirmation
+modal by hand: a `<div>` with `role="dialog"`, a manually written Tab
+focus trap, and a keydown listener for Escape. All of that *is* what a
+browser does natively when you use the `<dialog>` element with
+`showModal()`. The linter nudged us toward the native element.
+
+**Triage:** Valid, and better than a like-for-like swap. The native
+element does **more** than our code did:
+- it renders in the browser's *top layer*, above everything;
+- the page outside becomes **inert** — not clickable, not focusable,
+  *and hidden from screen readers*. Our hand-rolled version only
+  trapped Tab; a screen reader in browse mode could still wander the
+  background. That gap was documented as a known simplification — the
+  element closed it for free;
+- Tab cycles inside the dialog by browser rule, so the manual trap was
+  deleted;
+- Escape arrives as a native `cancel` event, so the keydown listener
+  was deleted too.
+
+**Fix:** `ConfirmDialog.tsx` rewritten onto `<dialog>`. Still ours to
+do deliberately: naming the dialog (`aria-labelledby` +
+`aria-describedby`) and the safe-focus rule (focus lands on
+"Keep it", never the delete button).
+
+**Verified:** lint clean; tests pass; build clean (the bundle got
+slightly *smaller* — deleted trap code); dialog re-tested by keyboard:
+Tab confinement, Escape, safe focus, focus return all work (Task 16
+report, Test 2).
+
+---
+
+## L-4 + L-5 — Handlers on elements that cannot receive them
+
+**Status:** FIXED — both elements no longer exist (2026-12-16,
+commit `a451fb0`).
+
+**Found by:** `no-static-element-interactions` (the backdrop `<div>`
+with a mouse handler) and `no-noninteractive-element-interactions`
+(the dialog `<div>` with a keydown handler).
+
+**The problem, in plain words:** Keyboard and screen-reader users can
+only reach elements that can receive focus. A plain `<div>` is not
+reachable, so putting event handlers on it creates behavior that some
+users can never trigger — and can never dismiss. The two flagged
+elements were the backdrop div and the dialog div; both were artifacts
+of the hand-rolled modal.
+
+**Triage:** Valid — and dissolved by the L-3 rewrite rather than
+patched: the backdrop became the native `::backdrop` (styled purely
+with CSS), and Escape became the native `cancel` event.
+
+**Fix:** both elements and their handlers deleted with the rewrite.
+
+**Verified:** lint clean; the keyboard re-test of the dialog (L-3
+above) covers what both handlers used to do.
+
+---
+
+## L-6 — Escape handler on an unreachable wrapper
+
+**Status:** FIXED (2026-12-16, commit `a451fb0`).
+
+**Found by:** `no-static-element-interactions` on InlineConfirm's
+`<span>`.
+
+**The problem, in plain words:** Same disease as L-4/L-5, milder
+case. The inline confirmation wrapper (`<span>`) carried the Escape
+handler. It only "worked" because keyboard events bubble upward from
+the focused button — the span itself can never be focused or pressed.
+
+**Triage:** Valid. The honest fix is to put the handler where the
+events actually originate.
+
+**Fix:** the Escape handler now sits on **both** buttons of the inline
+confirmation (the confirm button and "Keep it"). Same behavior, no
+handler on an unreachable element.
+
+**Verified:** lint clean; manual check — open an inline confirmation,
+press Escape, focus returns to the trigger button.
+
+---
+
+## L-7 — Backdrop-click dismissal: the one documented exception
+
+**Status:** KEPT, with a written justification (2026-12-16,
+commit `a451fb0`).
+
+**Found by:** `click-events-have-key-events` +
+`no-noninteractive-element-interactions`, firing on the *rewritten*
+native dialog's `onClick`.
+
+**The problem, in plain words:** After the L-3 rewrite, the standard
+"click the dimmed background to close" convenience still needed a
+click handler on the `<dialog>` element — and the linter wants every
+clickable non-interactive element to have a keyboard equivalent.
+
+**Triage:** This one cannot be fixed honestly. The `::backdrop` is a
+pseudo-element — not a real node — so there is no interactive element
+anywhere for the click to live on. Adding a fake keydown listener
+would silence the rule without helping a single user. Meanwhile,
+keyboard and screen-reader users already have two always-reachable
+ways to dismiss: **Escape** and the **"Keep it" button**. The backdrop
+click is a mouse-only extra.
+
+**Fix:** none — the handler stays, with
+`// oxlint-disable-next-line jsx-a11y/click-events-have-key-events,
+jsx-a11y/no-noninteractive-element-interactions` and a justification
+comment. It is the **only** suppression in the codebase, and it sits
+above the `<dialog>` opening line because that is where the two rules
+anchor their diagnostics (discovered by probing: a directive above the
+attribute line does nothing).
+
+**Verified:** lint runs clean with exactly one suppression, whose
+comment explains the reasoning; Escape and "Keep it" dismissal
+manually confirmed.
+
+---
+
+## Open items (tracked, not forgotten)
+
+| ID | What | When it gets resolved |
+|----|------|----------------------|
+| O-1 | Confirm `<output>`'s implicit status role announces in NVDA (fallback `role="status"` documented) | Task 20 — NVDA walkthrough |
+| O-2 | L-7's backdrop exception is permanent; re-check if oxlint ever special-cases native dialogs | Each future lint upgrade |
+| O-3 | 100-row caps in roster/my-enrollments/admin hooks (API pagination limits) — documented in code, honest limits | Documented; no action planned |
+| O-4 | DevAuthPanel (dev-only login probe) — remove or keep before shipping | Task 24/26 |
+
+---
+
+## How new findings get added
+
+From Task 17 on, every check that finds something appends entries here
+in the same skeleton — Found by / Triage / Fix / Verified — continuing
+the ID sequence (`A-` for axe, `M-` for manual audits). A finding is
+"closed" only when its **Verified** section points at something that
+runs: a test, a lint pass, a documented manual check. The summary
+table at the top stays in sync, so a reviewer can see the whole
+found → triaged → fixed → verified trail at a glance.
