@@ -16,13 +16,47 @@
 //   only scroll to non-focusable targets; focus needs tabindex).
 // - NavLink sets aria-current="page" on the active link, so screen
 //   readers say "current page" instead of just "link".
+// - Since Task 22, <main> is ALSO where focus lands after every
+//   in-app navigation (see the effect below): a single-page app
+//   never performs a real page load, so unless we move focus
+//   ourselves, nothing announces the new page.
 
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 
 import { useAuth } from "../hooks/useAuth";
 
 export function Layout() {
   const { user, logout } = useAuth();
+  const location = useLocation();
+  const mainRef = useRef<HTMLElement>(null);
+  const previousPathRef = useRef<string | null>(null);
+
+  // Route-change focus (Task 22, finding M-1): in a single-page app
+  // the browser never does its "new page" work, so after following
+  // an in-app link focus just stays on the (now unmounted) link -
+  // effectively at the very start of the page, with nothing
+  // announcing the change. When the pathname changes, move focus
+  // into <main> so keyboard and screen-reader users land IN the
+  // new page.
+  //
+  // Three deliberate decisions (documented in the findings log):
+  // - Focus the STABLE <main>, not the page's heading: the heading
+  //   unmounts during its page's loading branch - aiming at it
+  //   would recreate exactly the F-4 failure mode.
+  // - Pathname changes ONLY: query-string changes (catalog
+  //   pagination) keep focus where the user is - someone stepping
+  //   through page 2, 3, 4 should stay on the pagination.
+  // - The first run is skipped: on initial load the browser owns
+  //   focus, and "first Tab press = skip link" must keep working.
+  useEffect(() => {
+    const previous = previousPathRef.current;
+    previousPathRef.current = location.pathname;
+    if (previous === null || previous === location.pathname) {
+      return;
+    }
+    mainRef.current?.focus();
+  }, [location.pathname]);
 
   return (
     <>
@@ -68,7 +102,7 @@ export function Layout() {
         </div>
       </header>
 
-      <main id="main-content" tabIndex={-1}>
+      <main id="main-content" ref={mainRef} tabIndex={-1}>
         <Outlet />
       </main>
 

@@ -53,6 +53,7 @@ tasks ahead.
 | L-5 | a11y linter (Task 16) | Keydown handler on a non-interactive `<div>` | FIXED (deleted; browser handles Escape) |
 | L-6 | a11y linter (Task 16) | Keydown handler on a plain `<span>` wrapper (InlineConfirm) | FIXED (moved onto the buttons) |
 | L-7 | a11y linter (Task 16) | Backdrop-click dismissal on the native dialog | KEPT — documented exception |
+| M-1 | Manual exploration (Task 8; deliberately deferred) | SPA route changes left focus behind — screen readers never announced the new page | FIXED (Task 22) |
 
 ---
 
@@ -383,6 +384,64 @@ pleasant early signal: the tester heard every success/error message
 in Part 3 as designed, which is consistent with the live regions
 announcing — the formal O-1 verdict still waits for the
 screen-reader checklist's step 4.7.
+
+---
+
+## M-1 — SPA route changes left focus behind
+
+**Status:** FIXED (2026-12-17, Task 22).
+
+**Found by:** manual exploration when the app skeleton was built
+(Task 8), where it was recognized as the standard single-page-app
+gap and DELIBERATELY deferred — keyboard.md Part 7 documented it as
+"do not fail the audit for this", to be fixed in a follow-up task.
+Task 22 is that task.
+
+**The problem, in plain words:** In a traditional website, following
+a link loads a NEW page, and the browser does its usual new-page
+work: focus starts at the top, and the screen reader announces the
+page. A single-page app never loads a new page — React Router just
+swaps the content inside the same document. The browser did nothing
+"new-page-like", so focus stayed wherever it was: on the link just
+pressed, which then unmounted — effectively dropping focus at the
+very start of the page. Nothing announced that the page had changed.
+The Task 14 manual tests happened to pass because clicking a link
+leaves focus NEAR it and the new content starts near the top.
+
+**Triage:** Real gap (the focus-order spirit of WCAG 2.4.3: after an
+action, focus must land somewhere sensible). The standard fix is to
+move focus into the new page after every in-app navigation. Three
+design decisions:
+
+1. **Focus the stable `<main>`, not the page's heading.** The
+   heading belongs to the page component, which unmounts during its
+   own loading branch — aiming at it would recreate exactly the
+   F-4 failure mode (focus aimed at a node that stops existing).
+   `<main>` lives in Layout, mounts once, never unmounts.
+2. **Pathname changes only.** Query-string changes (catalog
+   pagination, /courses?page=2) deliberately do NOT move focus — a
+   keyboard user stepping through page 2, 3, 4 should stay on the
+   pagination they are working, not be teleported to the top of the
+   page after every click.
+3. **The first render is skipped.** On initial load the browser owns
+   focus, and "first Tab press = skip link" (keyboard.md 1.1) must
+   keep working. Only real route CHANGES move focus.
+
+**Fix:** `Layout` records the previous pathname in a ref; an effect
+on `location.pathname` calls `main.focus()` when the path actually
+changed (and never on the first run). `<main>` already carried
+`tabIndex={-1}` — the skip link needed it. One knock-on fix: the
+index route used to REDIRECT "/" to "/courses" — a pathname change
+fired right after first render, which the new rule would have
+misread as a navigation and moved focus on a fresh visit to "/".
+The catalog now simply renders AT "/" — no redirect, no focus move.
+
+**Verified:** three new journey tests: (1) initial load leaves
+focus on `<body>`; (2) "/" serves the catalog with no focus move;
+(3) following a course link lands focus on `<main>`. The
+lived-experience check — what NVDA actually announces after
+following a link — is keyboard.md Part 7, which now doubles as the
+"after" measurement for the end-of-project audit round.
 
 ---
 

@@ -323,14 +323,32 @@ behind is visibly dimmed and NOT scrollable-reactive.
 
 ---
 
-## Part 7 — Known deferred issue (do not fail the audit for this)
+## Part 7 — SPA navigation focus (the "after" measurement)
 
-- **SPA navigation does not move focus.** After following an in-app
-  link (e.g. Enter on a course title), focus typically stays where it
-  was — screen readers may not announce the new page. This is the
-  deliberately deferred issue from Task 8; it is FIXED in the
-  follow-up tasks (22-23) and verified there. Note what you hear
-  anyway: it becomes the "before" measurement.
+This used to be the known deferred issue (Task 8): in a single-page
+app, following an in-app link swaps the content without a real page
+load, and focus used to stay behind on the old page — screen readers
+might not announce the new page at all.
+
+It was FIXED in Task 22 (finding M-1): every pathname change now
+moves focus into `<main>`, so keyboard and screen-reader users land
+inside the new page. Use these steps as the "after" measurement.
+
+7.1 - [ ] Follow an in-app link (e.g. **Enter** on a course title
+from the catalog). The next **Tab** should start from the top of
+the NEW page's content, and arrowing should read the new page.
+Note what NVDA announces about the main region — this is the
+"after" measurement for the findings log.
+
+7.2 - [ ] Deliberate exception to confirm: pagination. From the
+catalog, **Enter** on page "2". Focus should STAY on the pagination
+(query-string changes intentionally do not move focus — you are
+mid-task on the pagination itself).
+
+7.3 - [ ] Deliberate exception to confirm: first load. Go to
+http://localhost:5173/ (or reload any page) and press **Tab** once:
+the FIRST stop must still be the skip link (initial load never
+moves focus).
 
 ---
 

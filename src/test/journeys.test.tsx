@@ -110,6 +110,58 @@ describe("Login journey", () => {
   });
 });
 
+describe("Route-change focus (Task 22, M-1)", () => {
+  it("initial page load does NOT move focus: the skip link stays first", async () => {
+    mockApiRoutes([
+      { path: "/api/courses", body: pageOf([makeCourse({ id: "c-1" })]) },
+    ]);
+    renderPage("/courses");
+
+    await screen.findByRole("heading", { name: "Introduction to SQL" });
+
+    expect(screen.getByRole("main")).not.toHaveFocus();
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('"/" serves the catalog directly - no redirect firing a focus move on first load', async () => {
+    mockApiRoutes([
+      { path: "/api/courses", body: pageOf([makeCourse({ id: "c-1" })]) },
+    ]);
+    renderPage("/");
+
+    await screen.findByRole("heading", { name: "Introduction to SQL" });
+
+    expect(screen.getByRole("main")).not.toHaveFocus();
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("following an in-app link moves focus to <main>", async () => {
+    const user = userEvent.setup();
+    mockApiRoutes([
+      { path: "/api/courses", body: pageOf([makeCourse({ id: "c-1" })]) },
+      { path: "/api/courses/c-1", body: makeCourse({ id: "c-1" }) },
+      { path: "/api/courses/c-1/enrollments", body: pageOf([]) },
+    ]);
+    renderPage("/courses");
+
+    await screen.findByRole("heading", { name: "Introduction to SQL" });
+
+    await user.click(
+      screen.getByRole("link", { name: "Introduction to SQL" }),
+    );
+
+    // The detail page's level-1 heading proves the navigation happened...
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Introduction to SQL",
+      }),
+    ).toBeInTheDocument();
+    // ...and focus followed the user INTO the new page (the M-1 fix).
+    expect(screen.getByRole("main")).toHaveFocus();
+  });
+});
+
 describe("Profile journey", () => {
   it("creating a profile announces success and moves focus to the message", async () => {
     const user = userEvent.setup();

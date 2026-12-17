@@ -9,7 +9,13 @@
 // inside the Layout route, so all pages inherit the header/nav/main/
 // footer skeleton and the skip link.
 //
-// - `index` redirects "/" to the catalog (the app's home).
+// - `index` renders the catalog directly at "/" - the app's home.
+//   It used to be a redirect to /courses, but Task 22's route-change
+//   focus (see Layout) moves focus on every pathname change after
+//   first render, and a redirect fires exactly then: a fresh visit
+//   to "/" would have had focus silently moved on first load,
+//   breaking "first Tab press = skip link". Rendering the catalog
+//   AT "/" needs no navigation at all, so nothing moves.
 // - "courses/:id" is a DYNAMIC route: the ":id" part becomes a value
 //   pages can read with useParams().
 // - "admin/courses" is wrapped in RequireAdmin: guests and students
@@ -21,7 +27,7 @@
 // 7); import.meta.env.DEV is false in production builds, so the
 // panel and this import are tree-shaken out of real bundles.
 
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 
 import { DevAuthPanel } from "./components/DevAuthPanel";
 import { Layout } from "./components/Layout";
@@ -39,7 +45,7 @@ function App() {
     <>
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<Navigate to="/courses" replace />} />
+          <Route index element={<CourseCatalog />} />
           <Route path="courses" element={<CourseCatalog />} />
           <Route path="courses/:id" element={<CourseDetail />} />
           <Route path="my-enrollments" element={<MyEnrollments />} />
