@@ -1,0 +1,68 @@
+# Task 25: continuous integration.
+#
+# Every push (and every pull request) runs ALL of the project's
+# automated accessibility gates, so a change that breaks one of them
+# can never reach main unnoticed:
+#
+#   1. oxlint with the jsx-a11y plugin  - catches a11y mistakes IN THE
+#      SOURCE (misnamed handlers, roles that duplicate native elements).
+#   2. The test suite (vitest + jsdom)  - 23+ tests including axe scans
+#      of every rendered page and the journey tests that assert focus
+#      behavior (the checks that caught real bugs F-3, F-4, M-1).
+#   3. The contrast checker             - re-measures every color pair
+#      against the WCAG minimums (scripts/check-contrast.mjs).
+#   4. The production build             - tsc strict + Vite must both
+#      succeed, so main always compiles into a working bundle.
+#
+# This is the portfolio's "the gates are real" proof: they run on a
+# clean machine on every push, not only when the developer remembers
+# to run them locally.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Least privilege: the workflow only needs to read the code.
+permissions:
+  contents: read
+
+# One run per branch: a new push cancels the stale run still in
+# progress, so the check-mark always reflects the LATEST code.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js (24 = active LTS)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # npm ci (not npm install): installs EXACTLY what
+      # package-lock.json records - a clean machine's honest picture
+      # of the project. Faster too, because it skips resolution.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint (oxlint + jsx-a11y)
+        run: npm run lint
+
+      - name: Test (vitest: unit + page axe + journeys)
+        run: npm test
+
+      - name: Contrast gate (WCAG 1.4.3 / 1.4.11)
+        run: node scripts/check-contrast.mjs
+
+      - name: Production build (tsc strict + vite)
+        run: npm run build
