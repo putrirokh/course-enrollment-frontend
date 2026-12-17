@@ -19,10 +19,12 @@ export default defineConfig({
     //   browser calls:  /api/courses?limit=10
     //   API receives:   /courses?limit=10   (prefix stripped by `rewrite`)
     //
-    // This config applies to `vite dev` only; it changes nothing in
-    // courses-api. If the app is ever deployed separately from the
-    // API, the same job must be done by the host or a CORS header
-    // on the API.
+    // `vite dev` AND `vite preview` both honor this block - preview
+    // inherits server.proxy (verified in the Task 24 production
+    // check: /api/courses answered real JSON through the preview
+    // server). This config changes nothing in courses-api. If the
+    // app is ever deployed separately from the API, the same job
+    // must be done by the host or a CORS header on the API.
     proxy: {
       '/api': {
         target: 'http://localhost:3000',

@@ -445,6 +445,53 @@ following a link — is keyboard.md Part 7, which now doubles as the
 
 ---
 
+## Task 24 — production build check (2026-12-17)
+
+Not a bug entry — the record of the check proving the app works as
+a REAL built bundle, plus the resolution of open item O-4.
+
+**What was checked, and what passed:**
+
+- `npm run build` produces dist/ — strict TypeScript plus the Vite
+  bundle (290 KB JS, 90 KB gzipped).
+- **DevAuthPanel is truly gone from production:** the string "Dev
+  auth probe" appears 0 times in dist/assets/*.js (positive
+  control: the skip link's text appears exactly once). The
+  `import.meta.env.DEV` guard really does tree-shake it.
+- `vite preview` serves the bundle at http://localhost:4173 — AND
+  the dev-server proxy carries over (the config comment claimed it
+  was dev-only; that claim was wrong and is now fixed):
+  /api/courses answered real JSON through the preview server.
+- **SPA fallback:** deep links (/courses, /admin/courses) return
+  the app (HTTP 200), not 404 — refreshing on any route works.
+- **Real-browser check** (headless Chromium against the preview
+  server): the production bundle mounts, the catalog renders,
+  zero console errors, zero failed requests — and the M-1 focus
+  fix was confirmed LIVE: focus on `<body>` at initial load, on
+  `<main>` after following a course link.
+- Gates re-run on the final tree: lint clean, 26 tests pass, all
+  12 contrast pairs pass.
+
+**An ops gotcha the check surfaced (not an app bug):** an API
+instance from the earlier manual-testing session was STILL RUNNING
+on port 3000 (its default database). This check also started a
+second API with a fresh throwaway database — and on Windows, BOTH
+can bind the same port successfully (libuv sets SO_REUSEADDR), so
+the older instance kept receiving the traffic. Every check above
+is independent of which database answers, so they all stand.
+Lesson recorded: when a server "is running but shows different
+data than expected", check for a leftover process before
+debugging the code.
+
+**O-4 — DevAuthPanel: KEEP (resolved).** It costs nothing in
+production (proven above), it is genuinely useful while
+developing (seeding a student session in one keystroke), and it
+labels itself "dev-only" right in its own summary text. The
+decision and its proof live in this entry and the component's
+header comment.
+
+---
+
 ## Open items (tracked, not forgotten)
 
 | ID | What | When it gets resolved |
@@ -452,7 +499,7 @@ following a link — is keyboard.md Part 7, which now doubles as the
 | O-1 | Confirm `<output>`'s implicit status role announces in NVDA (fallback `role="status"` documented) | Task 20 — NVDA walkthrough (keyboard round 1 done; NVDA round still to do) |
 | O-2 | L-7's backdrop exception is permanent; re-check if oxlint ever special-cases native dialogs | Each future lint upgrade |
 | O-3 | 100-row caps in roster/my-enrollments/admin hooks (API pagination limits) — documented in code, honest limits | Documented; no action planned |
-| O-4 | DevAuthPanel (dev-only login probe) — remove or keep before shipping | Task 24/26 |
+| O-4 | DevAuthPanel (dev-only login probe) — remove or keep before shipping | RESOLVED (Task 24): keep — verified absent from production bundles |
 
 ---
 
