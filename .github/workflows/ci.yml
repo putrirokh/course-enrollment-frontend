@@ -58,7 +58,9 @@ jobs:
       - name: Lint (oxlint + jsx-a11y)
         run: npm run lint
 
-      - name: Test (vitest: unit + page axe + journeys)
+      # The name is quoted because a plain (unquoted) YAML scalar may
+      # not contain ": " - this exact line failed GitHub's parser once.
+      - name: "Test suite: vitest (unit + page axe + journeys)"
         run: npm test
 
       - name: Contrast gate (WCAG 1.4.3 / 1.4.11)
