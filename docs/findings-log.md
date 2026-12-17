@@ -351,11 +351,46 @@ manually confirmed.
 
 ---
 
+## Manual audits — round 1 (keyboard walkthrough, Parts 1–4a)
+
+**Status:** PASSED, no findings (2026-12-17). The tester's
+checked-off copy of the checklist is committed — the ticks ARE the
+audit record.
+
+**Found by:** the keyboard-only walkthrough (`docs/audit/keyboard.md`),
+performed by the tester, who uses NVDA daily — the most authentic
+check this project has.
+
+**What was covered:** Part 1 global checks (skip link first, Enter
+jumps into content, landmarks and headings sensible, Shift+Tab
+wraps), Part 2 the guest catalog and pagination (current page not a
+link, links meaningful out of context), Part 3 the full student
+journey (profile bridge, enroll, cancel with the inline-confirm
+Escape discipline — focus returned to the trigger every time), and
+Part 4a the login guard bounce + error summary (empty-submit summary
+focused, summary links jump to fields, API error message focused).
+
+**Findings:** none — no M- entries for this round. Every expectation
+in steps 1.1–4.4 was met on the first pass.
+
+**Still open from the checklists:** keyboard.md Parts 4b–7
+(logged-in bounce-back, admin CRUD incl. re-verifying the F-3/F-4
+fixes by hand, dialog deep-check, the known SPA-navigation focus
+issue) and the entire NVDA walkthrough (`docs/audit/screen-reader.md`),
+which carries the O-1 verdict. They can be finished in any later
+sitting — nothing found so far blocks the remaining tasks. One
+pleasant early signal: the tester heard every success/error message
+in Part 3 as designed, which is consistent with the live regions
+announcing — the formal O-1 verdict still waits for the
+screen-reader checklist's step 4.7.
+
+---
+
 ## Open items (tracked, not forgotten)
 
 | ID | What | When it gets resolved |
 |----|------|----------------------|
-| O-1 | Confirm `<output>`'s implicit status role announces in NVDA (fallback `role="status"` documented) | Task 20 — NVDA walkthrough |
+| O-1 | Confirm `<output>`'s implicit status role announces in NVDA (fallback `role="status"` documented) | Task 20 — NVDA walkthrough (keyboard round 1 done; NVDA round still to do) |
 | O-2 | L-7's backdrop exception is permanent; re-check if oxlint ever special-cases native dialogs | Each future lint upgrade |
 | O-3 | 100-row caps in roster/my-enrollments/admin hooks (API pagination limits) — documented in code, honest limits | Documented; no action planned |
 | O-4 | DevAuthPanel (dev-only login probe) — remove or keep before shipping | Task 24/26 |

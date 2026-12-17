@@ -76,22 +76,22 @@ freely without touching your real data.
 
 ## Part 1 — Global checks (do on the catalog first)
 
-1.1 - [ ] Press **Tab** from the address bar into the page. The FIRST
+1.1 - [x] Press **Tab** from the address bar into the page. The FIRST
 stop should be the skip link — you should hear something like
 "Skip to main content, link".
 
-1.2 - [ ] Press **Enter** on it. Focus must jump into the page content
+1.2 - [x] Press **Enter** on it. Focus must jump into the page content
 (you should hear a heading or the page content, NOT the menu links).
 
-1.3 - [ ] Press **NVDA+F7**, choose **Landmarks**. Expect: banner
+1.3 - [x] Press **NVDA+F7**, choose **Landmarks**. Expect: banner
 (header), navigation "Primary", main, contentinfo (footer) — plus a
 second navigation named "Catalog pages" once the catalog has content.
 
-1.4 - [ ] Press **NVDA+F7**, choose **Headings**. Expect one "Courses"
+1.4 - [x] Press **NVDA+F7**, choose **Headings**. Expect one "Courses"
 (heading level 1) and, once courses exist, one heading level 2 per
 course card.
 
-1.5 - [ ] Press **Shift+Tab** repeatedly until you reach the header,
+1.5 - [x] Press **Shift+Tab** repeatedly until you reach the header,
 then keep going. Does focus wrap sensibly (browser address bar at the
 very beginning)? Note anything surprising.
 
@@ -104,30 +104,30 @@ automated tools and a sighted helper cover it.
 
 ## Part 2 — Catalog (guest)
 
-2.1 - [ ] You are on http://localhost:5173 (redirects to /courses).
+2.1 - [x] You are on http://localhost:5173 (redirects to /courses).
 Tab into the course list: each card's TITLE should be a link inside a
 level-2 heading — "Introduction to SQL, heading level 2, link".
 
-2.2 - [ ] Press **K** several times: every link you pass should make
+2.2 - [x] Press **K** several times: every link you pass should make
 sense OUT OF CONTEXT (hear the announcement and ask: would I know
 where this goes?). The card titles contain the course name, so yes —
 but verify.
 
-2.3 - [ ] Open a course: **Enter** on a course title link. The course
+2.3 - [x] Open a course: **Enter** on a course title link. The course
 detail page opens; focus handling on navigation is checked in Part 7
 (the known deferred issue is listed there).
 
 **Only if you created at least 10 published courses (see Part 5 prep
 note):**
 
-2.4 - [ ] Navigate to the pagination at the bottom: a navigation
+2.4 - [x] Navigate to the pagination at the bottom: a navigation
 named "Catalog pages" with numbered page links, Previous/Next.
 The CURRENT page must NOT be a link at all — you should hear it as
 plain text with "current page" semantics only if aria-current is set
 (NVDA announces links as links; the current page should NOT appear in
 the K-link walk).
 
-2.5 - [ ] **Enter** on "2". The catalog reloads page 2; the current-page
+2.5 - [x] **Enter** on "2". The catalog reloads page 2; the current-page
 indicator moves; "Previous" is now a link, "1" is not.
 
 ---
@@ -136,22 +136,22 @@ indicator moves; "Previous" is now a link, "1" is not.
 
 ### 3a. Hit the wall, cross the bridge
 
-3.1 - [ ] Open a published course from the catalog (Enter on its
+3.1 - [x] Open a published course from the catalog (Enter on its
 title). Read the page with the arrow keys: title (heading level 1),
 "Open for enrollment", description, seat count like "0 of 30 seats
 taken".
 
-3.2 - [ ] Tab to the enrollment area. As a fresh student you should
+3.2 - [x] Tab to the enrollment area. As a fresh student you should
 hear: "One quick step before you can enroll: create your student
 profile, link" — the app explains the User/Student bridge instead of
 dead-ending.
 
-3.3 - [ ] **Enter** on "create your student profile". The Profile page
+3.3 - [x] **Enter** on "create your student profile". The Profile page
 opens. Tab through the form: Name and Email fields — Email should
 already contain `walkthrough@example.com`? No — you are not logged in,
 so the fields start EMPTY. Type a name and the walkthrough email.
 
-3.4 - [ ] **Enter** on "Create profile". You should hear something
+3.4 - [x] **Enter** on "Create profile". You should hear something
 like "Profile created for <name>. You can now enroll in any published
 course." — and **focus should land ON that message** (the form
 pattern: focus moves to the outcome). Verify with **Insert+F1** or by
@@ -159,36 +159,36 @@ pressing **NVDA+Up arrow** (read current line).
 
 ### 3b. Enroll
 
-3.5 - [ ] Navigate back to the course (NVDA+F7 → Links → "Back to the
+3.5 - [x] Navigate back to the course (NVDA+F7 → Links → "Back to the
 catalog" or the course title — any way you like), then Tab to the
 button. You should hear "Enroll, button". Press **Space**.
 
-3.6 - [ ] You should hear "You are now enrolled in <course title>."
+3.6 - [x] You should hear "You are now enrolled in <course title>."
 AND the button should now read "Cancel enrollment". The seat count
 line should have gone up by one.
 
 ### 3c. Cancel — inline confirmation, Escape discipline
 
-3.7 - [ ] Go to **My enrollments** (header link). The table appears.
+3.7 - [x] Go to **My enrollments** (header link). The table appears.
 Press **T** then **Ctrl+Alt+Arrow** to move cell by cell: your row
 should read course title (row header), "Active", the date, and a
 "Cancel enrollment" button.
 
-3.8 - [ ] Tab to **Cancel enrollment** and press **Space**. The button
+3.8 - [x] Tab to **Cancel enrollment** and press **Space**. The button
 is replaced by an inline question — "Cancel your enrollment in <course
 title>?" — with "Yes, cancel it" and "Keep it" buttons. **Focus should
 be on "Yes, cancel it"** (you just expressed intent; hearing it
 confirms the swap happened).
 
-3.9 - [ ] Press **Escape** (focus is on a button — Escape works from
+3.9 - [x] Press **Escape** (focus is on a button — Escape works from
 there). The question disappears and **focus must return to the
 "Cancel enrollment" button**.
 
-3.10 - [ ] Press **Space** to open the confirm again, then **Tab**
+3.10 - [x] Press **Space** to open the confirm again, then **Tab**
 once or twice: exactly two buttons to Tab through, nothing else.
 Then **Enter** on **"Yes, cancel it"**.
 
-3.11 - [ ] You should hear "Your enrollment in <course title> has been
+3.11 - [x] You should hear "Your enrollment in <course title> has been
 cancelled." The row should now read "Cancelled on <date>", and the
 cancel button should be gone.
 
@@ -198,18 +198,18 @@ cancel button should be gone.
 
 ### 4a. The guard bounces you — and remembers
 
-4.1 - [ ] Type the address http://localhost:5173/admin/courses
+4.1 - [x] Type the address http://localhost:5173/admin/courses
 directly (as a guest — you are not logged in). You should land on the
 login page, NOT the admin page.
 
-4.2 - [ ] Press **Enter** on "Log in" with BOTH fields empty. The
+4.2 - [x] Press **Enter** on "Log in" with BOTH fields empty. The
 error summary appears: "There is a problem" — **and focus should move
 TO the summary**.
 
-4.3 - [ ] In the summary, **Enter** on the "Enter your email address."
+4.3 - [x] In the summary, **Enter** on the "Enter your email address."
 link. Focus must jump to the email field.
 
-4.4 - [ ] Type `admin@example.com` and a WRONG password, then **Enter**
+4.4 - [x] Type `admin@example.com` and a WRONG password, then **Enter**
 on "Log in". You should hear the API's message — "Unknown email or
 wrong password. Please try again." — **and focus should be ON that
 message**.
