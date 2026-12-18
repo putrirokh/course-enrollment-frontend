@@ -2,21 +2,70 @@
 
 [![CI](https://github.com/putrirokh/course-enrollment-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/putrirokh/course-enrollment-frontend/actions/workflows/ci.yml)
 
-An accessible React + TypeScript frontend for the Course Enrollment
-API, built as an **accessibility-testing portfolio project**. The
-point of this repository is not only a working app — it is being
-able to SHOW the whole loop:
+A React + TypeScript frontend for the Course Enrollment API, built
+as an **accessible-first product** — accessibility was the spec, not
+a final check. What this repository can SHOW is the whole loop:
 
-> build accessibility in → test it from several independent
-> directions → catch real bugs → fix them → prove every fix.
+> decide first (native HTML, pre-verified colors, proven patterns) →
+> build features on top → verify from five independent directions →
+> catch and fix what design cannot prevent → prove every fix.
 
 Everything the checks caught is written down in
 [docs/findings-log.md](docs/findings-log.md): what found it, how it
 was triaged, what the fix was, and the proof that it worked.
 
-## The five testing layers
+## Design decisions made first
 
-No single check catches everything. Each layer covers a different
+Accessibility is not a layer of fixes bolted on at the end here —
+it is a set of decisions made before the first feature existed:
+
+- **Design tokens with pre-verified contrast.** Every color is
+  defined once in `src/styles/tokens.css`, and all 12
+  text/background pairs were measured against WCAG minimums by
+  `scripts/check-contrast.mjs` before any page used them. No page
+  can introduce an unchecked shade — a contrast bug is close to
+  impossible to create.
+- **Native HTML before ARIA.** `<main>`, `<nav>`, `<dialog>` and
+  `<output>` do jobs the browser already knows: the native dialog
+  locks the background away (mouse, keyboard AND screen reader)
+  automatically; `<output>` is a live region without extra roles.
+  Less ARIA means less to get wrong.
+- **A focus model.** One consistent answer to "where does the
+  user's attention go after every action?": to the outcome (a
+  form's success message), back to the trigger (a dismissed
+  confirmation), into the new page (every single-page-app
+  navigation). In a destructive dialog, the safe button gets focus
+  — never the dangerous one.
+- **Proven patterns over invention.** Forms follow the GOV.UK
+  error-summary pattern ("There is a problem" → each problem is a
+  link that jumps to its field). When a user hits a wall — no
+  student profile yet — the app builds the bridge instead of
+  dead-ending.
+- **Insurance before it's needed.** A global reduced-motion guard
+  and a 6.75:1 keyboard focus ring existed before any animation or
+  page could have required them.
+
+Design prevents what it can; the layers below catch what it can't —
+and both halves are deliberate.
+
+## Who this works for
+
+- **Keyboard-only users** can complete every task and always know
+  where their attention is — the focus model is verified by tests.
+- **Screen-reader users** hear the result of every action without
+  hunting for it, and can navigate by landmarks, headings and
+  well-named links.
+- **Low-vision users** get 4.5:1+ contrast everywhere by
+  construction, and a 3 px focus ring measuring 6.75:1.
+- **Motion-sensitive users** are covered by the reduced-motion
+  guard.
+- **Everyone** gets plain-language buttons, clear headings, error
+  summaries that point at the fix — and no dead ends.
+
+## The five verification layers
+
+Design prevents what it can; verification catches what it can't.
+No single check catches everything — each layer covers a different
 kind of mistake:
 
 | # | Layer | What it catches | How it runs |
@@ -31,10 +80,12 @@ Layers 1–3 run automatically on every push
 ([GitHub Actions](.github/workflows/ci.yml)) together with the
 contrast gate and the production build.
 
-## Real bugs the tests caught (the best part)
+## The bugs design could not prevent — and the tests caught
 
-These were invisible to casual clicking — the test layer found them,
-the fixes are proven by tests that now fail if they regress:
+These lived in the coordination BETWEEN pieces — exactly where
+prevention cannot reach. They were invisible to casual clicking;
+the journey tests found them, and every fix is proven by a test
+that now fails if the bug ever returns:
 
 - **F-3** — after a REFUSED delete, focus was aimed at a *disabled*
   button; browsers silently ignore that, so keyboard users were
@@ -45,6 +96,11 @@ the fixes are proven by tests that now fail if they regress:
 - **M-1** — SPA route changes never moved focus: following an in-app
   link left the new page unannounced for screen readers. Now every
   navigation lands focus on `<main>`.
+
+Each fix left a rule behind: after F-4, "never aim focus at
+anything that can unmount mid-action" — and the M-1 fix cites and
+applies that rule. Decisions compounding into rules is what the
+findings log is for.
 
 See [docs/findings-log.md](docs/findings-log.md) for these and the
 lint-driven rewrites (a hand-rolled modal became the native
