@@ -6,7 +6,7 @@
 // Enrollment API.
 //
 // RUN IT (two servers must be up):
-//   1. courses-api, with a THROWAWAY database so real dev data is
+//   1. course-enrollment-api, with a THROWAWAY database so real dev data is
 //      never touched (the seed runs, then this script creates and
 //      deletes its own records):
 //        DB_PATH=<path-to-fresh-file> npm run dev     (port 3000)

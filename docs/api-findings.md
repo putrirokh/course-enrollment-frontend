@@ -1,7 +1,7 @@
 # API findings
 
 Issues in the Course Enrollment API discovered by this frontend's
-testing. The frontend build treats `courses-api` as a separate,
+testing. The frontend build treats `course-enrollment-api` as a separate,
 untouched project - these findings are documented here and belong in
 the API repo's issue tracker / fix cycle.
 

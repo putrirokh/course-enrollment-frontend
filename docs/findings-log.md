@@ -42,7 +42,7 @@ tasks ahead.
 
 | ID | Found by | Problem in one line | Status |
 |----|----------|---------------------|--------|
-| F-1 | Smoke test (Task 7) | API crashed with a 500 when deleting a course that had only *cancelled* enrollments | FIXED (in courses-api) |
+| F-1 | Smoke test (Task 7) | API crashed with a 500 when deleting a course that had only *cancelled* enrollments | FIXED (in course-enrollment-api) |
 | F-2 | New test suite (Task 17) | Two files differing only in letter case — vitest loaded the wrong one on Windows | FIXED (file renamed) |
 | F-3 | Journey test (Task 18) | After a refused delete, focus was aimed at a *disabled* button and lost | FIXED (deferred refocus) |
 | F-4 | Journey test (Task 18) | After a successful delete, focus was aimed at a heading that unmounted during the loading window | FIXED (deferred refocus) |
@@ -59,7 +59,7 @@ tasks ahead.
 
 ## F-1 — Deleting a course crashed the API with a raw 500
 
-**Status:** FIXED, in the courses-api repo (2026-12-15). This was the
+**Status:** FIXED, in the course-enrollment-api repo (2026-12-15). This was the
 one authorized exception to the "frontend stays separate" rule — the
 user explicitly asked for the fix.
 

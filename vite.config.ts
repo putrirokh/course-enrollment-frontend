@@ -22,7 +22,7 @@ export default defineConfig({
     // `vite dev` AND `vite preview` both honor this block - preview
     // inherits server.proxy (verified in the Task 24 production
     // check: /api/courses answered real JSON through the preview
-    // server). This config changes nothing in courses-api. If the
+    // server). This config changes nothing in course-enrollment-api. If the
     // app is ever deployed separately from the API, the same job
     // must be done by the host or a CORS header on the API.
     proxy: {

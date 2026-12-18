@@ -54,7 +54,7 @@ plus every open item and its status.
 ## How to run it
 
 You need the API running first — it lives in its own repository
-(`courses-api`).
+(`course-enrollment-api`).
 
 1. **API** (terminal 1, inside the API repo):
    ```powershell

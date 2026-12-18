@@ -35,7 +35,7 @@ Use a THROWAWAY database so the walkthrough can create and delete
 freely without touching your real data.
 
 1. Stop any API instance that is running.
-2. In the courses-api folder, start it with a fresh database file
+2. In the courses-api folder (the course-enrollment-api repo), start it with a fresh database file
    (PowerShell):
 
    ```powershell

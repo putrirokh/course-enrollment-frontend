@@ -59,7 +59,8 @@ the keyboard checklist was used).
 Same pattern as the other audits — a throwaway database, two
 terminals:
 
-1. Terminal 1, inside the **courses-api** folder: `npm run dev`
+1. Terminal 1, inside the **courses-api** folder (the
+   course-enrollment-api repo): `npm run dev`
 2. Terminal 2, inside **course-enrollment-frontend**:
 
    ```powershell
